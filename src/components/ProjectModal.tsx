@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { X, Sparkles, Utensils, CheckCircle2, Shuffle, Palette, Clock } from 'lucide-react';
 import { ProjectCardInfo, Language } from '../types';
+import { triggerHaptic } from '../utils/haptics';
 
 /**
  * Textos centralizados de la ventana modal y vistas previas interactivas.
@@ -95,42 +96,51 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   ];
 
   const toggleStep = (idx: number) => {
+    triggerHaptic('light');
     setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }));
   };
 
+  const handleClose = () => {
+    triggerHaptic('light');
+    onClose();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 dark:bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 dark:bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-6">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="relative w-full max-w-2xl bg-[#faf9f6] dark:bg-[#1a171c] rounded-3xl border border-stone-200/90 dark:border-white/15 shadow-2xl overflow-hidden my-8"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 40 }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        className="relative w-full max-w-2xl bg-[#faf9f6] dark:bg-[#1a171c] rounded-t-3xl sm:rounded-3xl border-t sm:border border-stone-200/90 dark:border-white/15 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col pb-[env(safe-area-inset-bottom,0px)]"
         role="dialog"
         aria-modal="true"
       >
-        {/* Cabecera del modal */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-stone-200/80 dark:border-white/10 bg-white dark:bg-stone-900">
+        {/* Barra de agarre táctil de Bottom Sheet para móviles */}
+        <div className="w-12 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full mx-auto my-2.5 sm:hidden shrink-0" />
+
+        {/* Cabecera del modal / bottom sheet */}
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5 border-b border-stone-200/80 dark:border-white/10 bg-white dark:bg-stone-900 shrink-0">
           <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-stone-400 dark:text-stone-500">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-stone-400 dark:text-stone-500">
               {project.slug}
             </span>
-            <h2 className="font-serif text-2xl font-medium text-stone-900 dark:text-stone-100">
+            <h2 className="font-serif text-xl sm:text-2xl font-medium text-stone-900 dark:text-stone-100">
               {project.title.es || project.title.en}
             </h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label={TEXTOS.cerrarVentana}
-            className="w-9 h-9 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 flex items-center justify-center text-stone-500 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 flex items-center justify-center text-stone-500 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Contenido del modal */}
-        <div className="p-6 sm:p-8 space-y-6 max-h-[75vh] overflow-y-auto">
+        {/* Contenido del modal con scroll suave */}
+        <div className="p-5 sm:p-8 space-y-6 overflow-y-auto flex-1 overscroll-contain">
           {/* Banner descriptivo */}
           <div className="p-4 rounded-2xl bg-white dark:bg-stone-900/80 border border-stone-200/70 dark:border-white/10 shadow-2xs">
             <p className="text-stone-700 dark:text-stone-300 text-sm leading-relaxed">

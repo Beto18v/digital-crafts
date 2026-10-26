@@ -2,6 +2,35 @@ import { ProjectCardInfo } from '../types';
 
 export const projects: ProjectCardInfo[] = [
   {
+    id: 'jigsaw-puzzle',
+    slug: '/rompecabezas-de-recuerdos',
+    title: {
+      es: 'Rompecabezas de Recuerdos',
+      en: 'Memory Jigsaw Puzzle',
+    },
+    description: {
+      es: 'Armen juntos sus momentos más especiales. Sube cualquier foto desde tu dispositivo o elige nuestras postales para un rompecabezas táctil y relajante.',
+      en: 'Piece together your most special memories. Upload any photo from your device or pick postcards for a relaxing touch puzzle.',
+    },
+    status: 'Live',
+    category: {
+      es: 'Juegos & Risas',
+      en: 'Games & Fun',
+    },
+    actionLabel: {
+      es: 'Armar rompecabezas',
+      en: 'Assemble puzzle',
+    },
+    tags: [
+      { es: 'Fotos propias', en: 'Custom photos' },
+      { es: 'Arrastrar & soltar', en: 'Drag & drop' },
+      { es: '3 niveles', en: '3 levels' },
+    ],
+    layoutSpan: 'col-span-1 md:col-span-1 md:row-span-1',
+    accentGradient: 'from-rose-500/15 via-pink-500/10 to-amber-500/5',
+    featured: true,
+  },
+  {
     id: 'couple-quiz',
     slug: '/que-tanto-nos-conocemos',
     title: {

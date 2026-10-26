@@ -4,6 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Compass, ArrowDown } from 'lucide-react';
 import { Language } from '../types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 /**
  * Textos centralizados de la sección Hero.
@@ -67,7 +68,7 @@ export const Hero: React.FC<HeroProps> = ({
   };
 
   return (
-    <section className="relative min-h-[62vh] sm:min-h-[75vh] w-full flex flex-col justify-center items-center overflow-hidden px-4 md:px-8 py-8 sm:py-14">
+    <section className="relative h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full flex flex-col justify-center items-center overflow-hidden px-4 md:px-8 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[calc(max(1rem,env(safe-area-inset-bottom,0px))+4.5rem)]">
       {/* Animated ambient mesh gradient aura */}
       <div className="absolute inset-0 pointer-events-none -z-10 flex items-center justify-center overflow-hidden">
         <motion.div
@@ -137,7 +138,7 @@ export const Hero: React.FC<HeroProps> = ({
           {TEXTOS.subtitle}
         </motion.p>
 
-        {/* Action Button */}
+        {/* Action Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
@@ -147,14 +148,34 @@ export const Hero: React.FC<HeroProps> = ({
           <button
             type="button"
             onClick={onExploreClick}
-            className="group relative px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-900 font-medium hover:bg-stone-800 dark:hover:bg-white transition-all shadow-xs active:scale-[0.98] flex items-center gap-2 overflow-hidden cursor-pointer"
+            className="group relative px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-stone-900 dark:bg-stone-100 text-stone-50 dark:text-stone-900 font-medium hover:bg-stone-800 dark:hover:bg-white transition-all shadow-xs active:scale-[0.98] flex items-center gap-2 overflow-hidden cursor-pointer min-h-[44px]"
           >
             <Compass className="w-3.5 h-3.5 text-rose-300 dark:text-rose-600 group-hover:rotate-45 transition-transform duration-300" />
             <span>{TEXTOS.buttons.explore}</span>
             <ArrowDown className="w-3 h-3 text-stone-400 dark:text-stone-600 group-hover:translate-y-0.5 transition-transform" />
           </button>
+
+          <PWAInstallButton />
         </motion.div>
       </div>
+
+      {/* Indicador sutil de scroll para explorar el catálogo */}
+      <button
+        type="button"
+        onClick={onExploreClick}
+        className="absolute bottom-[calc(env(safe-area-inset-bottom,0px)+4.75rem)] sm:bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 text-stone-400 dark:text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition-colors cursor-pointer group select-none"
+        aria-label="Desplazarse a nuestros rincones"
+      >
+        <span className="text-[10px] tracking-wider uppercase font-mono font-medium opacity-80 group-hover:opacity-100 hidden sm:inline">
+          Desliza para explorar
+        </span>
+        <motion.div
+          animate={{ y: [0, 4, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ArrowDown className="w-4 h-4 text-rose-500/80 group-hover:text-rose-500 transition-colors" />
+        </motion.div>
+      </button>
     </section>
   );
 };

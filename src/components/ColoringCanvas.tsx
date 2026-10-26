@@ -10,6 +10,7 @@ import React, {
 } from 'react';
 import { ColoringPage } from '../data/pages';
 import { floodFill } from '../utils/floodFill';
+import { triggerHaptic } from '../utils/haptics';
 
 export interface ColoringCanvasHandle {
   undo: () => void;
@@ -349,40 +350,46 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
           setHistoryLength(historyStack.current.length);
           if (onCanUndoChange) onCanUndoChange(true);
           setPaintRevision((prev) => prev + 1);
+          triggerHaptic('light');
         }
       },
       [currentColor, tolerance, borderThreshold, onCanUndoChange]
     );
 
-    // Clic con ratón (desktop)
-    const handleCanvasClick = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
-        executeFillAt(e.clientX, e.clientY);
-      },
-      [executeFillAt]
+    // Rastreador unificado de punteros para soporte táctil multitáctil (Pointer Events)
+    const activePointersRef = useRef<Map<number, { clientX: number; clientY: number }>>(
+      new Map()
     );
 
-    // GESTIÓN TÁCTIL: Pinch-to-Zoom y Paneo
-    const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-      if (e.cancelable) {
-        e.preventDefault();
-      }
-
+    // POINTER EVENTS UNIFICADOS: Compatibilidad nativa táctil móvil y ratón de escritorio
+    const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
       const container = containerRef.current;
       if (!container) return;
+
+      // Registrar puntero activo
+      activePointersRef.current.set(e.pointerId, {
+        clientX: e.clientX,
+        clientY: e.clientY,
+      });
+
+      // Captura de puntero para evitar pérdidas de gesto fuera del contenedor
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignorar si el navegador no permite captura en este elemento
+      }
+
       const rect = container.getBoundingClientRect();
+      const pointerCount = activePointersRef.current.size;
 
-      if (e.touches.length === 2) {
+      if (pointerCount === 2) {
         // Inicio de Pinch-to-Zoom con 2 dedos
-        const touch1 = e.touches[0];
-        const touch2 = e.touches[1];
-        const dist = Math.hypot(
-          touch1.clientX - touch2.clientX,
-          touch1.clientY - touch2.clientY
-        );
-
-        const midX = (touch1.clientX + touch2.clientX) / 2 - rect.left;
-        const midY = (touch1.clientY + touch2.clientY) / 2 - rect.top;
+        const pointers = Array.from(activePointersRef.current.values());
+        const p1 = pointers[0];
+        const p2 = pointers[1];
+        const dist = Math.hypot(p1.clientX - p2.clientX, p1.clientY - p2.clientY);
+        const midX = (p1.clientX + p2.clientX) / 2 - rect.left;
+        const midY = (p1.clientY + p2.clientY) / 2 - rect.top;
 
         touchStateRef.current = {
           ...touchStateRef.current,
@@ -394,13 +401,12 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
           pinchMidY: midY,
           hasMoved: true, // Gesto de 2 dedos nunca colorea en tap
         };
-      } else if (e.touches.length === 1) {
+      } else if (pointerCount === 1) {
         // Inicio de toque individual (posible Tap para pintar o Paneo si scale > 1)
-        const touch = e.touches[0];
         touchStateRef.current = {
           ...touchStateRef.current,
-          startTouchX: touch.clientX,
-          startTouchY: touch.clientY,
+          startTouchX: e.clientX,
+          startTouchY: e.clientY,
           initialTranslateX: transformRef.current.translateX,
           initialTranslateY: transformRef.current.translateY,
           hasMoved: false,
@@ -408,23 +414,25 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
       }
     }, []);
 
-    const handleTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-      if (e.cancelable) {
-        e.preventDefault();
-      }
-
+    const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
       const container = containerRef.current;
       if (!container) return;
-      const rect = container.getBoundingClientRect();
 
-      if (e.touches.length === 2) {
-        // PINCH-TO-ZOOM con 2 dedos
-        const touch1 = e.touches[0];
-        const touch2 = e.touches[1];
-        const currentDist = Math.hypot(
-          touch1.clientX - touch2.clientX,
-          touch1.clientY - touch2.clientY
-        );
+      if (!activePointersRef.current.has(e.pointerId)) return;
+      activePointersRef.current.set(e.pointerId, {
+        clientX: e.clientX,
+        clientY: e.clientY,
+      });
+
+      const rect = container.getBoundingClientRect();
+      const pointerCount = activePointersRef.current.size;
+
+      if (pointerCount === 2) {
+        // PINCH-TO-ZOOM con 2 punteros activos
+        const pointers = Array.from(activePointersRef.current.values());
+        const p1 = pointers[0];
+        const p2 = pointers[1];
+        const currentDist = Math.hypot(p1.clientX - p2.clientX, p1.clientY - p2.clientY);
 
         const {
           initialDistance,
@@ -438,21 +446,18 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
         if (initialDistance <= 0) return;
 
         const zoomRatio = currentDist / initialDistance;
-        let newScale = Math.min(Math.max(initialScale * zoomRatio, 1), 4);
+        const newScale = Math.min(Math.max(initialScale * zoomRatio, 1), 4);
 
         if (newScale <= 1.02) {
-          // Si regresa a tamaño normal, restablece paneo al centro
           setScale(1);
           setTranslateX(0);
           setTranslateY(0);
         } else {
-          // Escala respecto al punto medio del pellizco
           let newTx =
             pinchMidX - ((pinchMidX - initialTranslateX) / initialScale) * newScale;
           let newTy =
             pinchMidY - ((pinchMidY - initialTranslateY) / initialScale) * newScale;
 
-          // Delimita el paneo para mantener el dibujo dentro del contenedor
           const minTx = rect.width * (1 - newScale);
           const minTy = rect.height * (1 - newScale);
 
@@ -463,14 +468,13 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
           setTranslateX(newTx);
           setTranslateY(newTy);
         }
-      } else if (e.touches.length === 1) {
-        // PANEO con 1 dedo cuando scale > 1
-        const touch = e.touches[0];
-        const dx = touch.clientX - touchStateRef.current.startTouchX;
-        const dy = touch.clientY - touchStateRef.current.startTouchY;
+      } else if (pointerCount === 1) {
+        // PANEO con 1 puntero cuando scale > 1
+        const dx = e.clientX - touchStateRef.current.startTouchX;
+        const dy = e.clientY - touchStateRef.current.startTouchY;
 
-        // Si se mueve más de 6px se considera arrastre y no tap
-        if (Math.hypot(dx, dy) > 6) {
+        // Umbral de movimiento de 7px para diferenciar TAP de arrastre
+        if (Math.hypot(dx, dy) > 7) {
           touchStateRef.current.hasMoved = true;
         }
 
@@ -491,22 +495,34 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
       }
     }, []);
 
-    const handleTouchEnd = useCallback(
-      (e: React.TouchEvent<HTMLDivElement>) => {
-        if (e.cancelable) {
-          e.preventDefault();
+    const handlePointerUp = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+      // Liberar captura
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
         }
+      } catch {
+        // Ignorar
+      }
 
-        // Si fue un toque rápido y estático (TAP), se ejecuta el relleno
-        if (!touchStateRef.current.hasMoved) {
-          executeFillAt(
-            touchStateRef.current.startTouchX,
-            touchStateRef.current.startTouchY
-          );
+      // Si fue un toque rápido y estático (TAP), se ejecuta el relleno en las coordenadas exactas
+      if (!touchStateRef.current.hasMoved && activePointersRef.current.size === 1) {
+        executeFillAt(e.clientX, e.clientY);
+      }
+
+      activePointersRef.current.delete(e.pointerId);
+    }, [executeFillAt]);
+
+    const handlePointerCancel = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
         }
-      },
-      [executeFillAt]
-    );
+      } catch {
+        // Ignorar
+      }
+      activePointersRef.current.delete(e.pointerId);
+    }, []);
 
     const handleUndo = useCallback(() => {
       const canvas = canvasRef.current;
@@ -522,6 +538,7 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
           onCanUndoChange(historyStack.current.length > 1);
         }
         setPaintRevision((prev) => prev + 1);
+        triggerHaptic('selection');
       }
     }, [onCanUndoChange]);
 
@@ -569,6 +586,7 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
         historyStack.current = [baseState];
         setHistoryLength(1);
         if (onCanUndoChange) onCanUndoChange(false);
+        triggerHaptic('medium');
       });
     }, [activeImage, drawBaseImage, onCanUndoChange]);
 
@@ -580,6 +598,7 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
       link.download = `Nuestro-Lienzo-${activeImage.id}-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
+      triggerHaptic('success');
     }, [activeImage]);
 
     useImperativeHandle(
@@ -597,17 +616,17 @@ export const ColoringCanvas = forwardRef<ColoringCanvasHandle, ColoringCanvasPro
     return (
       <div
         ref={containerRef}
-        onClick={handleCanvasClick}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        className="relative w-full aspect-square max-w-[620px] mx-auto rounded-3xl bg-white shadow-[0_12px_45px_rgba(40,25,25,0.08)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.5)] border border-stone-200/80 dark:border-white/10 p-0 overflow-hidden select-none touch-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        className="relative w-full aspect-square max-w-[620px] mx-auto rounded-3xl bg-white shadow-[0_12px_45px_rgba(40,25,25,0.08)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.5)] border border-stone-200/80 dark:border-white/10 p-0 overflow-hidden select-none touch-none cursor-crosshair active:cursor-grabbing"
         style={{ touchAction: 'none' }}
       >
         {/* Lienzo Canvas HTML5 con transformación CSS de Paneo y Zoom (transformOrigin: 0 0) */}
         <canvas
           ref={canvasRef}
-          className="w-full h-full block rounded-3xl cursor-crosshair pointer-events-none select-none"
+          className="w-full h-full block rounded-3xl pointer-events-none select-none"
           style={{
             imageRendering: 'auto',
             transform: `translate(${translateX}px, ${translateY}px) scale(${scale})`,

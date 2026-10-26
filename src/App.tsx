@@ -27,6 +27,7 @@ const CoupleGlassesGame = lazy(() => import('./components/CoupleGlassesGame'));
 const SecretCodeGame = lazy(() => import('./components/SecretCodeGame'));
 const DiceStoryGame = lazy(() => import('./components/DiceStoryGame'));
 const StickFigureGame = lazy(() => import('./components/StickFigureGame'));
+const JigsawPuzzleGame = lazy(() => import('./components/JigsawPuzzleGame'));
 
 /**
  * Textos centralizados de la página principal.
@@ -73,6 +74,7 @@ export default function App() {
   const [lang] = useState<Language>('es');
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [favorites, setFavorites] = useState<string[]>([
+    'jigsaw-puzzle',
     'couple-quiz',
     'riddle-duel',
     'would-you-rather',
@@ -93,6 +95,7 @@ export default function App() {
     | 'secret-code'
     | 'dice-story'
     | 'stick-figure'
+    | 'jigsaw-puzzle'
   >('hub');
 
   // Modo Oscuro persistente (Luz de velas vs Noche estrellada)
@@ -150,7 +153,8 @@ export default function App() {
         project.id === 'couple-glasses' ||
         project.id === 'secret-code' ||
         project.id === 'dice-story' ||
-        project.id === 'stick-figure'
+        project.id === 'stick-figure' ||
+        project.id === 'jigsaw-puzzle'
       );
     }
     if (activeFilter === 'cooking') {
@@ -220,13 +224,16 @@ export default function App() {
     } else if (project.id === 'stick-figure') {
       setViewMode('stick-figure');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (project.id === 'jigsaw-puzzle') {
+      setViewMode('jigsaw-puzzle');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setActiveModalProject(project);
     }
   };
 
   return (
-    <div className="relative min-h-screen bg-[#faf7f2] dark:bg-[#121013] text-stone-800 dark:text-stone-100 antialiased selection:bg-rose-200 dark:selection:bg-rose-900 selection:text-stone-900 dark:selection:text-rose-100 overflow-x-clip transition-colors duration-300">
+    <div className="relative min-h-[100dvh] bg-[#faf7f2] dark:bg-[#121013] text-stone-800 dark:text-stone-100 antialiased selection:bg-rose-200 dark:selection:bg-rose-900 selection:text-stone-900 dark:selection:text-rose-100 overflow-x-clip transition-colors duration-300">
       {/* Notificación flotante de amor con aceleración GPU */}
       <AnimatePresence>
         {showLoveToast && (
@@ -235,7 +242,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.9 }}
             style={{ willChange: 'transform, opacity' }}
-            className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white/95 dark:bg-stone-900/95 backdrop-blur-xl border border-rose-200 dark:border-rose-900/40 shadow-xl shadow-rose-900/10 flex items-center gap-2 text-xs text-rose-950 dark:text-rose-200 font-medium pointer-events-none"
+            className="fixed top-[max(1rem,env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-white/95 dark:bg-stone-900/95 backdrop-blur-xl border border-rose-200 dark:border-rose-900/40 shadow-xl shadow-rose-900/10 flex items-center gap-2 text-xs text-rose-950 dark:text-rose-200 font-medium pointer-events-none"
           >
             <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500 animate-pulse" />
             <span>{TEXTOS.mensajeAmorToast}</span>
@@ -341,6 +348,16 @@ export default function App() {
           <div className="pt-2 sm:pt-6 pb-16">
             <Suspense fallback={<ColoringLoader />}>
               <DiceStoryGame
+                lang={lang}
+                onBack={() => setViewMode('hub')}
+              />
+            </Suspense>
+          </div>
+        ) : viewMode === 'jigsaw-puzzle' ? (
+          /* Juego interactivo "Rompecabezas de Recuerdos" */
+          <div className="pt-2 sm:pt-6 pb-16">
+            <Suspense fallback={<ColoringLoader />}>
+              <JigsawPuzzleGame
                 lang={lang}
                 onBack={() => setViewMode('hub')}
               />

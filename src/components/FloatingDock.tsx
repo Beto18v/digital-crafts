@@ -19,6 +19,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Language } from '../types';
+import { triggerHaptic } from '../utils/haptics';
 
 /**
  * Textos centralizados de la barra de navegación flotante.
@@ -210,7 +211,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
     <nav
       role="navigation"
       aria-label="Barra de navegación de nuestro espacio"
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-auto"
+      className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-auto mb-[env(safe-area-inset-bottom,0px)]"
     >
       {/* Submenú de filtros flotante conectado al dock */}
       <AnimatePresence>

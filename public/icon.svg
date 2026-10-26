@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff1f2" />
+      <stop offset="100%" stop-color="#ffe4e6" />
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185" />
+      <stop offset="50%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#881337" flood-opacity="0.18" />
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background for maskable compliance -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+
+  <!-- Subtle inner craft ring within 80% safe zone -->
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#f43f5e" stroke-width="3" stroke-dasharray="10 8" opacity="0.35" />
+
+  <!-- Central Emblem: Sacred heart / digital craft motif inside 80% safe zone -->
+  <g filter="url(#shadow)">
+    <!-- Heart Path -->
+    <path
+      d="M256 405 C250 400 132 300 132 208 C132 154 176 112 230 112 C242 112 250 115 256 120 C262 115 270 112 282 112 C336 112 380 154 380 208 C380 300 262 400 256 405 Z"
+      fill="url(#roseGrad)"
+    />
+    <!-- Sparkle / craft accent in the center -->
+    <path
+      d="M256 182 L262 202 L282 208 L262 214 L256 234 L250 214 L230 208 L250 202 Z"
+      fill="#ffffff"
+      opacity="0.95"
+    />
+  </g>
+</svg>

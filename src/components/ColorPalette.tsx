@@ -84,6 +84,8 @@ interface ColorPaletteProps {
   lang?: 'es' | 'en';
 }
 
+import { triggerHaptic } from '../utils/haptics';
+
 export const ColorPalette: React.FC<ColorPaletteProps> = ({
   currentColor,
   onSelectColor,
@@ -93,6 +95,11 @@ export const ColorPalette: React.FC<ColorPaletteProps> = ({
   const activeColorObj = PRESET_COLORS.find(
     (c) => c.hex.toLowerCase() === currentColor.toLowerCase()
   );
+
+  const handleColorPick = (hex: string) => {
+    triggerHaptic('light');
+    onSelectColor(hex);
+  };
 
   return (
     <div className="flex flex-col gap-2.5 p-3.5 sm:p-4 rounded-3xl bg-white/85 dark:bg-stone-900/85 backdrop-blur-xl border border-stone-200/80 dark:border-white/10 shadow-sm transition-all">
@@ -113,19 +120,19 @@ export const ColorPalette: React.FC<ColorPaletteProps> = ({
         </span>
       </div>
 
-      {/* Contenedor responsivo: swipe horizontal en móviles (scrollbar oculta) y envoltorio flexible en tablet/desktop */}
-      <div className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-2.5 pt-1 px-1 scrollbar-none sm:flex-wrap sm:overflow-visible">
+      {/* Contenedor responsivo: swipe horizontal en móviles con botones accesibles */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto pb-2.5 pt-1 px-1 scrollbar-none sm:flex-wrap sm:overflow-visible">
         {PRESET_COLORS.map((color) => {
           const isSelected = currentColor.toLowerCase() === color.hex.toLowerCase();
           return (
             <button
               key={color.hex}
               type="button"
-              onClick={() => onSelectColor(color.hex)}
+              onClick={() => handleColorPick(color.hex)}
               title={color.name}
               aria-label={color.name}
               style={{ backgroundColor: color.hex }}
-              className={`relative shrink-0 w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full border border-black/10 dark:border-white/15 transition-all duration-200 cursor-pointer shadow-2xs ${
+              className={`relative shrink-0 w-9 h-9 sm:w-8.5 sm:h-8.5 rounded-full border border-black/10 dark:border-white/15 transition-all duration-200 cursor-pointer shadow-2xs ${
                 isSelected
                   ? 'scale-115 ring-2 ring-stone-900 dark:ring-stone-100 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 shadow-md z-10'
                   : 'hover:scale-105 opacity-95 hover:opacity-100 active:scale-95'
@@ -140,7 +147,7 @@ export const ColorPalette: React.FC<ColorPaletteProps> = ({
             ref={colorInputRef}
             type="color"
             value={currentColor}
-            onChange={(e) => onSelectColor(e.target.value)}
+            onChange={(e) => handleColorPick(e.target.value)}
             className="sr-only"
             id="custom-color-picker"
             aria-label={TEXTOS.elegirColorPersonalizado}
@@ -150,13 +157,13 @@ export const ColorPalette: React.FC<ColorPaletteProps> = ({
             onClick={() => colorInputRef.current?.click()}
             title={TEXTOS.colorPersonalizadoTitulo}
             aria-label={TEXTOS.elegirColorPersonalizado}
-            className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-white/20 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white transition-all shadow-2xs cursor-pointer ${
+            className={`w-9 h-9 sm:w-8.5 sm:h-8.5 rounded-full bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-white/20 flex items-center justify-center text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white transition-all shadow-2xs cursor-pointer ${
               !activeColorObj
                 ? 'scale-115 ring-2 ring-stone-900 dark:ring-stone-100 ring-offset-2 ring-offset-white dark:ring-offset-stone-900 shadow-md z-10'
                 : 'hover:scale-105 active:scale-95'
             }`}
           >
-            <Pipette className="w-3.5 h-3.5" />
+            <Pipette className="w-4 h-4" />
           </button>
         </div>
       </div>
