@@ -399,6 +399,10 @@ export default function App() {
       {/* Dock dinámico inferior en el bundle principal */}
       <FloatingDock
         onScrollToTop={scrollToTop}
+        onGoHome={() => {
+          setViewMode('hub');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onScrollToBento={scrollToBento}
         onLoveSparkle={triggerLoveSparkle}
         isDarkMode={isDarkMode}
@@ -408,6 +412,8 @@ export default function App() {
         isOnlyFavorites={onlyFavorites}
         favoritesCount={favorites.length}
         totalProjectsCount={projects.length}
+        isInActivity={viewMode !== 'hub'}
+        hasBottomToolbar={viewMode === 'coloring'}
       />
 
       {/* Modal interactivo de avance */}

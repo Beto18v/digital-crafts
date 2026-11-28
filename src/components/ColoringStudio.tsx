@@ -18,6 +18,8 @@ import {
   Images,
   X,
   Check,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 /**
@@ -75,6 +77,24 @@ export const ColoringStudio: React.FC<ColoringStudioProps> = ({
     setShowGallerySheet(false);
   };
 
+  const currentIndex = Math.max(
+    0,
+    coloringPages.findIndex((page) => page.id === currentPage.id)
+  );
+  const totalPages = coloringPages.length;
+
+  const handlePrevPage = () => {
+    triggerHaptic('selection');
+    const prevIndex = (currentIndex - 1 + totalPages) % totalPages;
+    setCurrentPage(coloringPages[prevIndex]);
+  };
+
+  const handleNextPage = () => {
+    triggerHaptic('selection');
+    const nextIndex = (currentIndex + 1) % totalPages;
+    setCurrentPage(coloringPages[nextIndex]);
+  };
+
   return (
     <section className="relative w-full max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8 flex flex-col gap-5 pb-28 sm:pb-12">
       {/* Barra de cabecera compacta del estudio */}
@@ -129,6 +149,44 @@ export const ColoringStudio: React.FC<ColoringStudioProps> = ({
           />
         </div>
 
+        {/* Navegación rápida entre láminas debajo del lienzo (flechas atrás/adelante + x/x) */}
+        <div className="flex items-center justify-center">
+          <div className="inline-flex items-center gap-2 sm:gap-3 px-2 py-1.5 rounded-full bg-white/90 dark:bg-stone-900/90 backdrop-blur-md border border-stone-200/90 dark:border-white/10 shadow-xs">
+            <button
+              type="button"
+              onClick={handlePrevPage}
+              aria-label="Imagen anterior"
+              className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 active:scale-90 transition-all cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic('selection');
+                setShowGallerySheet(true);
+                setShowColorSheet(false);
+              }}
+              aria-label={`Imagen ${currentIndex + 1} de ${totalPages}`}
+              className="min-h-[44px] px-3 flex items-center gap-1.5 font-mono text-sm font-semibold text-stone-800 dark:text-stone-100 tabular-nums cursor-pointer sm:cursor-default"
+            >
+              <span>{currentIndex + 1}</span>
+              <span className="text-stone-400 dark:text-stone-500">/</span>
+              <span className="text-stone-500 dark:text-stone-400">{totalPages}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNextPage}
+              aria-label="Siguiente imagen"
+              className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 active:scale-90 transition-all cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
         {/* Paleta de colores inline (Visible en Desktop) */}
         <div className="hidden sm:block">
           <ColorPalette
@@ -150,7 +208,7 @@ export const ColoringStudio: React.FC<ColoringStudioProps> = ({
       {/* ========================================================================= */}
       {/* BARRA INFERIOR DE ACCIONES MÓVIL (BOTTOM ACTION BAR CON SAFE-AREA-INSETS)  */}
       {/* ========================================================================= */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 dark:bg-stone-900/95 backdrop-blur-2xl border-t border-stone-200/90 dark:border-white/10 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+      <div className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white/95 dark:bg-stone-900/95 backdrop-blur-2xl border-t border-stone-200/90 dark:border-white/10 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
         <div className="flex items-center justify-around gap-1 max-w-md mx-auto">
           {/* 1. Deshacer */}
           <button
@@ -232,7 +290,7 @@ export const ColoringStudio: React.FC<ColoringStudioProps> = ({
       {/* ========================================================================= */}
       <AnimatePresence>
         {showColorSheet && (
-          <div className="fixed inset-0 z-50 sm:hidden">
+          <div data-no-dock-gesture className="fixed inset-0 z-50 sm:hidden">
             {/* Backdrop oscuro */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -287,7 +345,7 @@ export const ColoringStudio: React.FC<ColoringStudioProps> = ({
       {/* ========================================================================= */}
       <AnimatePresence>
         {showGallerySheet && (
-          <div className="fixed inset-0 z-50 sm:hidden">
+          <div data-no-dock-gesture className="fixed inset-0 z-50 sm:hidden">
             {/* Backdrop oscuro */}
             <motion.div
               initial={{ opacity: 0 }}
