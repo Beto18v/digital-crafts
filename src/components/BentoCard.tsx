@@ -105,6 +105,72 @@ export const BentoCard: React.FC<BentoCardProps> = ({
 
   // Specific visual art graphics per card
   const renderVisualArtwork = () => {
+    if (project.id === 'word-search') {
+      const miniRows = [
+        ['E', 'S', 'T', 'R', 'E', 'L', 'L', 'A'],
+        ['M', 'A', 'R', 'P', 'O', 'L', 'U', 'Z'],
+        ['C', 'O', 'S', 'M', 'O', 'S', 'N', 'A'],
+      ];
+      return (
+        <div className="relative w-full h-full min-h-[155px] flex items-center justify-center p-3.5 sm:p-5 select-none overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-rose-500/15 via-amber-500/10 to-emerald-500/10 rounded-2xl" />
+
+          <div className="relative z-10 w-full bg-white/95 dark:bg-stone-900/95 backdrop-blur-md p-3.5 rounded-2xl border border-amber-200/70 dark:border-white/10 shadow-xs flex flex-col gap-2.5 group-hover:border-rose-400/50 transition-colors">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-rose-500" />
+                <span className="text-[10px] font-mono uppercase tracking-wider text-rose-700 dark:text-rose-300 font-bold">
+                  12 Sopas · Español
+                </span>
+              </div>
+              <span className="text-[10px] font-mono text-stone-600 dark:text-stone-300 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full border border-amber-200/60 dark:border-amber-800/40 tabular-nums">
+                96 Palabras
+              </span>
+            </div>
+
+            {/* Cuadrícula miniatura con palabra subrayada al deslizar */}
+            <div className="rounded-xl bg-stone-50/90 dark:bg-stone-950/70 border border-stone-200/70 dark:border-white/5 p-2 space-y-1">
+              {miniRows.map((row, rIdx) => (
+                <div
+                  key={rIdx}
+                  className="grid grid-cols-8 gap-1 text-center font-mono text-[11px] font-bold"
+                >
+                  {row.map((letter, cIdx) => {
+                    const isCosmos = rIdx === 2 && cIdx < 6;
+                    const isLuz = rIdx === 1 && cIdx >= 5;
+                    return (
+                      <span
+                        key={cIdx}
+                        className={cn(
+                          'h-5 flex items-center justify-center rounded-md transition-transform',
+                          isCosmos
+                            ? 'bg-rose-500/20 text-rose-800 dark:text-rose-200 ring-1 ring-rose-400/40 group-hover:scale-105'
+                            : isLuz
+                            ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-400/40'
+                            : 'text-stone-500 dark:text-stone-400'
+                        )}
+                      >
+                        {letter}
+                      </span>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+
+            {/* Mini preview del toaster de significado y palabra tachada */}
+            <div className="flex items-center justify-between gap-2 pt-0.5 text-[10px]">
+              <span className="line-through text-stone-400 dark:text-stone-500 font-medium">
+                Cosmos
+              </span>
+              <span className="truncate text-stone-600 dark:text-stone-300 font-medium">
+                ✦ Significado y dato curioso al instante
+              </span>
+            </div>
+          </div>
+        </div>
+      );
+    }
     if (project.id === 'date-night-playbook') {
       return (
         <div className="relative w-full h-full min-h-[142px] flex items-center justify-center p-3.5 sm:p-4 select-none overflow-hidden">

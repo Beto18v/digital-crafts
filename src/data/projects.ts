@@ -2,6 +2,35 @@ import { ProjectCardInfo } from '../types';
 
 export const projects: ProjectCardInfo[] = [
   {
+    id: 'word-search',
+    slug: '/sopa-de-letras-curiosa',
+    title: {
+      es: 'Sopa de Letras Curiosa',
+      en: 'Curious Word Search',
+    },
+    description: {
+      es: '12 sopas de letras temáticas en español para deslizar el dedo letra por letra. Cada palabra encontrada se tacha con animación y despliega al instante su significado y un dato curioso.',
+      en: '12 themed Spanish word search puzzles with touch-and-drag selection, instant definitions, and fun facts.',
+    },
+    status: 'Live',
+    category: {
+      es: 'Juegos & Risas',
+      en: 'Games & Fun',
+    },
+    actionLabel: {
+      es: 'Explorar 12 sopas',
+      en: 'Explore 12 puzzles',
+    },
+    tags: [
+      { es: '12 Temas', en: '12 Topics' },
+      { es: 'Táctil arrastrable', en: 'Touch & drag' },
+      { es: 'Datos curiosos', en: 'Fun facts' },
+    ],
+    layoutSpan: 'col-span-1 md:col-span-1 md:row-span-1',
+    accentGradient: 'from-rose-500/15 via-amber-500/10 to-emerald-500/5',
+    featured: true,
+  },
+  {
     id: 'jigsaw-puzzle',
     slug: '/rompecabezas-de-recuerdos',
     title: {

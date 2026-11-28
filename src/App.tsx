@@ -28,6 +28,7 @@ const SecretCodeGame = lazy(() => import('./components/SecretCodeGame'));
 const DiceStoryGame = lazy(() => import('./components/DiceStoryGame'));
 const StickFigureGame = lazy(() => import('./components/StickFigureGame'));
 const JigsawPuzzleGame = lazy(() => import('./components/JigsawPuzzleGame'));
+const WordSearchGame = lazy(() => import('./components/WordSearchGame'));
 
 /**
  * Textos centralizados de la página principal.
@@ -74,6 +75,7 @@ export default function App() {
   const [lang] = useState<Language>('es');
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [favorites, setFavorites] = useState<string[]>([
+    'word-search',
     'jigsaw-puzzle',
     'couple-quiz',
     'riddle-duel',
@@ -96,6 +98,7 @@ export default function App() {
     | 'dice-story'
     | 'stick-figure'
     | 'jigsaw-puzzle'
+    | 'word-search'
   >('hub');
 
   // Modo Oscuro persistente (Luz de velas vs Noche estrellada)
@@ -154,7 +157,8 @@ export default function App() {
         project.id === 'secret-code' ||
         project.id === 'dice-story' ||
         project.id === 'stick-figure' ||
-        project.id === 'jigsaw-puzzle'
+        project.id === 'jigsaw-puzzle' ||
+        project.id === 'word-search'
       );
     }
     if (activeFilter === 'cooking') {
@@ -226,6 +230,9 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (project.id === 'jigsaw-puzzle') {
       setViewMode('jigsaw-puzzle');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (project.id === 'word-search') {
+      setViewMode('word-search');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       setActiveModalProject(project);
@@ -358,6 +365,16 @@ export default function App() {
           <div className="pt-2 sm:pt-6 pb-16">
             <Suspense fallback={<ColoringLoader />}>
               <JigsawPuzzleGame
+                lang={lang}
+                onBack={() => setViewMode('hub')}
+              />
+            </Suspense>
+          </div>
+        ) : viewMode === 'word-search' ? (
+          /* Juego interactivo "Sopa de Letras Curiosa" */
+          <div className="pt-2 sm:pt-6 pb-16">
+            <Suspense fallback={<ColoringLoader />}>
+              <WordSearchGame
                 lang={lang}
                 onBack={() => setViewMode('hub')}
               />

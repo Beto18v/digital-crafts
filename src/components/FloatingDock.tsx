@@ -199,7 +199,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
 
   const filterOptions = [
     { id: 'all', label: 'Todos', icon: Sparkles, count: totalProjectsCount },
-    { id: 'games', label: 'Juegos', icon: Gamepad2, count: 8 },
+    { id: 'games', label: 'Juegos', icon: Gamepad2, count: 10 },
     { id: 'art', label: 'Arte', icon: Palette, count: 1 },
     { id: 'cooking', label: 'Veladas', icon: Utensils, count: 1 },
     { id: 'favorites', label: 'Favoritos', icon: Heart, count: favoritesCount },
